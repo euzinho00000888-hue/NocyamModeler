@@ -108,11 +108,12 @@ inline bool importObj(Scene &s, const QStringList &files, QString &err) {
     QTemporaryDir dir; QString obj;
     for (const QString &f : files) {
         QString to=dir.filePath(QFileInfo(f).fileName());
-        QFile::copy(f,to);
+        QFile in(f);
+        if (!in.open(QIODevice::ReadOnly) || !writeFile(to,in.readAll())) { err="Não foi possível ler o arquivo escolhido."; return false; }
         if (to.endsWith(".obj",Qt::CaseInsensitive)) obj=to;
     }
     if (obj.isEmpty()) { err="Selecione um arquivo .obj (junto com o .mtl e as texturas)."; return false; }
-    if (files.size()==1) obj=files[0]; // desktop: vizinhos acessíveis
+    if (files.size()==1 && !files[0].startsWith("content:")) obj=files[0]; // desktop: vizinhos acessíveis
     Assimp::Importer imp;
     const aiScene *a=imp.ReadFile(QFile::encodeName(obj).constData(),
         aiProcess_Triangulate|aiProcess_GenSmoothNormals|aiProcess_PreTransformVertices|aiProcess_SortByPType);

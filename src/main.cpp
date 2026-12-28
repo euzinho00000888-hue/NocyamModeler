@@ -81,7 +81,7 @@ protected:
             }
             if (o.gl) o.gl->bind();
             QColor c=(editor&&i==sel)?QColor::fromRgbF((o.color.redF()+1)/2,(o.color.greenF()+.6)/2,o.color.blueF()/2):o.color;
-            pr.setUniformValue("col",c); pr.setUniformValue("tx",bool(o.gl)); pr.setUniformValue("lit",true);
+            pr.setUniformValue("col",QVector3D(c.redF(),c.greenF(),c.blueF())); pr.setUniformValue("tx",bool(o.gl)); pr.setUniformValue("lit",true);
             pr.setUniformValue("mvp",vp*o.matrix()); pr.setUniformValue("nm",o.matrix().normalMatrix());
             pr.setAttributeArray(ip,o.v.constData(),3,32);
             pr.setAttributeArray(in,o.v.constData()+3,3,32);
@@ -92,7 +92,7 @@ protected:
             QVector<QVector3D> l;
             for (int i=-10;i<=10;i++) l<<QVector3D(i,0,-10)<<QVector3D(i,0,10)<<QVector3D(-10,0,i)<<QVector3D(10,0,i);
             pr.disableAttributeArray(in); pr.disableAttributeArray(it);
-            pr.setUniformValue("col",QColor(130,132,138)); pr.setUniformValue("tx",false); pr.setUniformValue("lit",false);
+            pr.setUniformValue("col",QVector3D(.51f,.52f,.54f)); pr.setUniformValue("tx",false); pr.setUniformValue("lit",false);
             pr.setUniformValue("mvp",vp); pr.setAttributeArray(ip,l.constData());
             g->glDrawArrays(GL_LINES,0,l.size());
         }

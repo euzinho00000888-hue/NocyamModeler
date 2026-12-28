@@ -16,7 +16,7 @@ FetchContent_Declare(assimp GIT_REPOSITORY https://github.com/assimp/assimp.git 
 FetchContent_MakeAvailable(assimp)
 qt_add_executable(NocyamModeler src/main.cpp)
 target_link_libraries(NocyamModeler PRIVATE Qt6::Widgets Qt6::OpenGL Qt6::OpenGLWidgets assimp)
-set_target_properties(NocyamModeler PROPERTIES WIN32_EXECUTABLE ON
+set_target_properties(NocyamModeler PROPERTIES WIN32_EXECUTABLE ON DEBUG_POSTFIX ""
   QT_ANDROID_PACKAGE_NAME org.nocyam.modeler)
 if(NOT ANDROID)
   install(TARGETS NocyamModeler RUNTIME DESTINATION bin BUNDLE DESTINATION .)

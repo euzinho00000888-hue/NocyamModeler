@@ -40,7 +40,7 @@ template<class F> void grid(Obj &o, int nu, int nv, bool smooth, F f) {
 }
 inline Obj primitive(int type) {
     Obj o; const float pi=float(M_PI);
-    o.name = QStringList{"Cubo","Esfera","Cilindro","Plano"}[type];
+    o.name = QStringList{"Cubo","Esfera","Cilindro","Plano","Cone","Rosca"}[type];
     if (type==0) for (int f=0;f<6;f++) {
         QQuaternion q = f<4 ? QQuaternion::fromAxisAndAngle(0,1,0,90*f)
                             : QQuaternion::fromAxisAndAngle(1,0,0,f==4?90:-90);
@@ -53,6 +53,12 @@ inline Obj primitive(int type) {
         int k=qRound(v*3); float r=(k==0||k==3)?0:1, a=2*pi*u;
         return QVector3D(r*sin(a), k<2?-1:1, r*cos(a)); });
     if (type==3) grid(o,1,1,false,[](float u,float v){ return QVector3D(4*u-2,0,2-4*v); });
+    if (type==4) grid(o,32,2,false,[&](float u,float v){
+        int k=qRound(v*2); float r=k==1?1:0, a=2*pi*u;
+        return QVector3D(r*sin(a), k==2?1:-1, r*cos(a)); });
+    if (type==5) grid(o,48,24,false,[&](float u,float v){
+        float a=2*pi*u, b=2*pi*v, r=1+.35f*cos(b);
+        return QVector3D(r*sin(a), .35f*sin(b), r*cos(a)); });
     return o;
 }
 inline QByteArray png(const QImage &i) {

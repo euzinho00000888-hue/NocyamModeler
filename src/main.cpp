@@ -249,7 +249,7 @@ protected:
 class Window : public QMainWindow {
     View *view=new View; QListWidget *list=new QListWidget;
     QList<QSlider*> par; QSplitter *split=new QSplitter; bool busy=false; QComboBox *light=new QComboBox; QByteArray saved;
-    QStackedWidget *pages=new QStackedWidget; QListWidget *cards=new QListWidget; QToolBar *bar=nullptr; QString path;
+    QStackedWidget *pages=new QStackedWidget; QListWidget *cards=new QListWidget; QToolBar *bar=nullptr, *modeBar=nullptr; QString path;
     static QString folder() {
         QString d=QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)+"/projetos";
         QDir().mkpath(d); return d;
@@ -286,12 +286,12 @@ class Window : public QMainWindow {
             it->setData(Qt::UserRole,i.filePath());
         }
         if (cards->count()) cards->setCurrentRow(0);
-        path.clear(); menuBar()->hide(); bar->hide(); pages->setCurrentIndex(0);
+        path.clear(); menuBar()->hide(); bar->hide(); modeBar->hide(); pages->setCurrentIndex(0);
     }
     void openProject(const QString &f) {
         Scene s; if (!loadProject(s,f)) return fail("Projeto inválido.");
-        path=f; reset(s); saved=projectData(view->s);
-        menuBar()->show(); bar->show(); pages->setCurrentIndex(1);
+        path=f; reset(s); saved=projectData(view->s); if (!view->s.objs.isEmpty()) refresh(0);
+        menuBar()->show(); bar->show(); modeBar->show(); pages->setCurrentIndex(1);
         setWindowTitle(QFileInfo(f).completeBaseName()+" - NocyamModeler");
     }
     void newProject() {
@@ -311,7 +311,7 @@ class Window : public QMainWindow {
         auto *page=new QWidget; auto *v=new QVBoxLayout(page); v->setContentsMargins(24,24,24,24); v->setSpacing(16);
         auto *title=new QLabel("Seus projetos"); title->setObjectName("title"); v->addWidget(title);
         auto *top=new QHBoxLayout; v->addLayout(top); v->addWidget(cards,1);
-        auto *bottom=new QHBoxLayout; v->addLayout(bottom);
+        auto *bottom=new QHBoxLayout; v->addLayout(bottom); auto *extra=new QHBoxLayout; v->addLayout(extra);
         auto button=[&](QHBoxLayout *l,const QString &t,auto fn) {
             auto *b=new QPushButton(t); l->addWidget(b); connect(b,&QPushButton::clicked,this,fn); return b;
         };
@@ -326,16 +326,16 @@ class Window : public QMainWindow {
             QString to=freePath(n);
             if (QFile::rename(f,to)) QFile::rename(thumb(f),thumb(to)); else fail("Não foi possível renomear.");
             showHome(); });
-        button(bottom,"Duplicar",[this]{
+        button(extra,"Duplicar",[this]{
             QString f=chosen(); if (f.isEmpty()) return;
             QString to=freePath(QFileInfo(f).completeBaseName()+" cópia");
             if (QFile::copy(f,to)) QFile::copy(thumb(f),thumb(to)); else fail("Não foi possível duplicar.");
             showHome(); });
-        button(bottom,"Excluir",[this]{
+        button(extra,"Excluir",[this]{
             QString f=chosen(); if (f.isEmpty()) return;
             if (QMessageBox::question(this,"Excluir projeto","Excluir \""+QFileInfo(f).completeBaseName()+"\" para sempre?")!=QMessageBox::Yes) return;
             QFile::remove(f); QFile::remove(thumb(f)); showHome(); });
-        bottom->addStretch();
+        bottom->addStretch(); extra->addStretch();
         cards->setViewMode(QListView::IconMode); cards->setIconSize({240,150}); cards->setGridSize({264,212});
         cards->setResizeMode(QListView::Adjust); cards->setMovement(QListView::Static);
         cards->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
@@ -501,11 +501,12 @@ public:
             view->s.lights<<QVector3D(-60,20,.5f); sync(); light->setCurrentIndex(view->s.lights.size()-1); });
         act(cam,"Excluir luz","del",[this]{ if (view->s.lights.size()<2) return;
             view->s.lights.removeAt(light->currentIndex()); sync(); });
-        bar->addSeparator();
+        modeBar=new QToolBar("Modos"); addToolBar(Qt::BottomToolBarArea,modeBar);
+        modeBar->setMovable(false); modeBar->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
         auto *group=new QActionGroup(this);
         const QStringList modes{"Órbita","Mover","Girar","Escalar"};
         for (int i=0;i<4;i++) {
-            QAction *a=bar->addAction(icon(QStringList{"orbit","move","rotate","scale"}[i]),modes[i]);
+            QAction *a=modeBar->addAction(icon(QStringList{"orbit","move","rotate","scale"}[i]),modes[i]);
             a->setCheckable(true); a->setChecked(!i); group->addAction(a);
             connect(a,&QAction::triggered,this,[this,i]{ view->mode=i; view->update(); });
         }
